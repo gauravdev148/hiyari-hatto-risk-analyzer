@@ -3,128 +3,147 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Hazard Risk Analyzer | Dashboard</title>
+    <title>AI Hazard Risk Analyzer | Interactive</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
     <style>
-        body { background-color: #f8f9fa; }
-        .sidebar { background-color: #212529; color: white; min-height: 100vh; }
-        .card { border: none; shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
-        .risk-high { color: #dc3545; font-weight: bold; }
-        .risk-medium { color: #ffc107; font-weight: bold; }
-        .risk-low { color: #198754; font-weight: bold; }
-        .header-title { border-left: 5px solid #ffc107; padding-left: 15px; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .sidebar { background: #111827; color: #9ca3af; min-height: 100vh; }
+        .nav-link { color: #d1d5db; padding: 12px 20px; }
+        .nav-link:hover { background-color: #374151; color: white; cursor: pointer; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .btn-analyze { transition: all 0.3s; }
+        .btn-analyze:hover { transform: scale(1.02); }
     </style>
 </head>
 <body>
 
 <div class="container-fluid">
     <div class="row">
-        <div class="col-md-2 sidebar p-4">
-            <h4>Safety AI</h4>
-            <hr>
+        
+        <div class="col-md-2 sidebar d-flex flex-column p-4">
+            <h5 class="text-white fw-bold mb-5"><i class="bi bi-shield-check text-warning"></i> SAFETY.AI</h5>
             <ul class="nav flex-column">
-                <li class="nav-item mb-2"><a href="#" class="nav-link text-white">Dashboard</a></li>
-                <li class="nav-item mb-2"><a href="#" class="nav-link text-white-50">Upload Reports</a></li>
-                <li class="nav-item mb-2"><a href="#" class="nav-link text-white-50">Settings</a></li>
+                <li class="nav-item"><a class="nav-link active bg-secondary bg-opacity-25 text-white"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="alert('This feature connects to the SQL Database (Demo Only)')"><i class="bi bi-database me-2"></i> Logs</a></li>
+                <li class="nav-item"><a class="nav-link" onclick="alert('Admin access required')"><i class="bi bi-gear me-2"></i> Settings</a></li>
             </ul>
         </div>
 
-        <div class="col-md-10 p-4">
-            <h2 class="header-title mb-4">Construction Site Risk Overview</h2>
+        <div class="col-md-10 p-5">
+            
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h2 class="fw-bold text-dark">Risk Command Center</h2>
+                    <p class="text-muted">System Status: <span class="badge bg-success" id="sys-status">ONLINE</span></p>
+                </div>
+                <button class="btn btn-outline-dark" onclick="simulateLiveData()">
+                    <i class="bi bi-arrow-repeat" id="refresh-icon"></i> Simulate Live Sensors
+                </button>
+            </div>
 
-            <div class="row mb-4">
-                <div class="col-md-3">
-                    <div class="card p-3">
-                        <h6 class="text-muted">Total Reports Analyzed</h6>
-                        <h3>1,245</h3>
+            <div class="card p-5 mb-5">
+                <h5 class="mb-3 fw-bold text-secondary">REPORT INCIDENT</h5>
+                <form action="/" method="POST" onsubmit="startScanning()">
+                    <div class="input-group input-group-lg">
+                        <input type="text" name="report_text" class="form-control" placeholder="E.g., 'Chemical spill in Sector 7'" required>
+                        <button class="btn btn-primary px-4 fw-bold btn-analyze" type="submit" id="scanBtn">
+                            <i class="bi bi-search"></i> ANALYZE RISK
+                        </button>
+                    </div>
+                </form>
+
+                {% if prediction %}
+                <div class="mt-4 p-4 rounded-3 border border-2 {% if 'HIGH' in prediction %}border-danger bg-danger bg-opacity-10{% elif 'MEDIUM' in prediction %}border-warning bg-warning bg-opacity-10{% else %}border-success bg-success bg-opacity-10{% endif %}">
+                    <h4 class="fw-bold mb-2">AI ANALYSIS COMPLETE:</h4>
+                    <p class="mb-0 fs-5">Verdict: <span class="badge rounded-pill {% if 'HIGH' in prediction %}bg-danger{% elif 'MEDIUM' in prediction %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ prediction }}</span></p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="card p-4 h-100">
+                        <p class="text-muted small fw-bold mb-1">TOTAL REPORTS</p>
+                        <h2 class="fw-bold" id="total-reports">1,240</h2>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card p-3 border-danger border-2">
-                        <h6 class="text-danger">Critical Risks</h6>
-                        <h3>12</h3>
+                <div class="col-md-4">
+                    <div class="card p-4 h-100 border-start border-4 border-danger">
+                        <p class="text-muted small fw-bold mb-1">CRITICAL RISKS</p>
+                        <h2 class="fw-bold text-danger" id="critical-risks">15</h2>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card p-3">
-                        <h6 class="text-muted">Safe/Low Risk</h6>
-                        <h3>850</h3>
+                <div class="col-md-4">
+                    <div class="card p-4 h-100">
+                        <p class="text-muted small fw-bold mb-1">SYSTEM HEALTH</p>
+                        <h2 class="fw-bold text-success">98%</h2>
                     </div>
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="card p-4">
-                        <h5>Risk Distribution (Real-time)</h5>
-                        <canvas id="riskChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="card p-4">
-                        <h5>Recent AI Classifications</h5>
-                        <table class="table table-striped mt-3">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Report Summary</th>
-                                    <th>AI Prediction</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>#1024</td>
-                                    <td>Oil spill near generator...</td>
-                                    <td class="risk-high">HIGH RISK</td>
-                                </tr>
-                                <tr>
-                                    <td>#1023</td>
-                                    <td>Worker not wearing helmet...</td>
-                                    <td class="risk-medium">MEDIUM RISK</td>
-                                </tr>
-                                <tr>
-                                    <td>#1022</td>
-                                    <td>Routine ladder check...</td>
-                                    <td class="risk-low">LOW RISK</td>
-                                </tr>
-                                {% if result %}
-                                <tr>
-                                    <td>New</td>
-                                    <td>{{ result }}</td>
-                                    <td class="text-primary">Analyzed</td>
-                                </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+            <div class="card p-4">
+                <h5 class="fw-bold mb-4">Risk Distribution (Live)</h5>
+                <canvas id="riskChart" height="80"></canvas>
             </div>
+
         </div>
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Configuration for the Chart
+    // 1. SETUP THE CHART
     const ctx = document.getElementById('riskChart').getContext('2d');
-    const riskChart = new Chart(ctx, {
-        type: 'doughnut',
+    let myChart = new Chart(ctx, {
+        type: 'bar',
         data: {
-            labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             datasets: [{
-                data: [12, 35, 53], // Mock percentages
-                backgroundColor: ['#dc3545', '#ffc107', '#198754'],
-                borderWidth: 1
+                label: 'High Risks',
+                data: [5, 12, 3, 5, 2, 1, 0],
+                backgroundColor: '#dc3545',
+                borderRadius: 5
             }]
         },
         options: {
             responsive: true,
-            plugins: {
-                legend: { position: 'bottom' }
-            }
+            scales: { y: { beginAtZero: true } }
         }
     });
+
+    // 2. INTERACTION: LOADING SPINNER
+    function startScanning() {
+        const btn = document.getElementById('scanBtn');
+        // Change text and icon to simulate work
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> SCANNING...';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-dark');
+    }
+
+    // 3. INTERACTION: SIMULATE LIVE DATA
+    function simulateLiveData() {
+        // A. Spin the refresh icon
+        document.getElementById('refresh-icon').classList.add('fa-spin'); // visual cue
+        
+        // B. Generate random data to look like sensors are updating
+        const randomReports = Math.floor(Math.random() * (2000 - 1200) + 1200);
+        const randomRisks = Math.floor(Math.random() * 50);
+        
+        // C. Update the HTML numbers instantly
+        document.getElementById('total-reports').innerText = randomReports.toLocaleString();
+        document.getElementById('critical-risks').innerText = randomRisks;
+
+        // D. Update the Chart
+        const newData = Array.from({length: 7}, () => Math.floor(Math.random() * 20));
+        myChart.data.datasets[0].data = newData;
+        myChart.update(); // Rerender the chart
+
+        // E. Simple Alert (The "Response" you asked for)
+        // alert("Live data fetched from Sensor Node #4");
+    }
 </script>
 
 </body>

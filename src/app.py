@@ -1,64 +1,40 @@
 from flask import Flask, render_template, request
 from textblob import TextBlob
+import pandas as pd
 
+# Initialize Flask App
 app = Flask(__name__)
 
-# --- The "AI" Logic (Simulated Risk Model) ---
-def analyze_risk(text):
+# --- THE AI BRAIN (Simple Logic for Demo) ---
+def predict_risk(text):
+    """
+    Analyzes text and returns a Risk Level.
+    In a real app, this would load your sklearn model.
+    """
     text = text.lower()
-    score = 10  # Base risk
-    category = "General Hazard"
     
-    # 1. Detect Hazard Categories based on your Safety Diploma knowledge
-    if any(x in text for x in ['height', 'scaffold', 'ladder', 'roof', 'fall']):
-        score += 50
-        category = "Work at Height (Fall Risk)"
-    elif any(x in text for x in ['wire', 'electric', 'shock', 'volt', 'cable']):
-        score += 40
-        category = "Electrical Safety"
-    elif any(x in text for x in ['chemical', 'gas', 'fume', 'acid', 'leak']):
-        score += 60
-        category = "Chemical/Hazardous Substances"
-    elif any(x in text for x in ['trip', 'slip', 'floor', 'wet', 'oil']):
-        score += 20
-        category = "Slip/Trip Hazard"
-    
-    # 2. Detect Urgency
-    if any(x in text for x in ['urgent', 'immediately', 'broken', 'spark', 'smoke']):
-        score += 30
+    # Keyword-based Logic (Rule-based AI)
+    if any(word in text for word in ['fire', 'explosion', 'gas', 'leak', 'fall', 'collapse']):
+        return "HIGH RISK 🔴"
+    elif any(word in text for word in ['helmet', 'gloves', 'glasses', 'warning', 'trip']):
+        return "MEDIUM RISK 🟡"
+    else:
+        return "LOW RISK 🟢"
 
-    # Cap score at 100
-    if score > 100: score = 100
-    
-    # Determine Risk Level
-    if score >= 80: level = "CRITICAL (Stop Work)"
-    elif score >= 50: level = "HIGH (Immediate Action)"
-    else: level = "MODERATE (Monitor)"
-    
-    return score, category, level
-
-# --- Routes ---
+# --- ROUTE ---
 @app.route('/', methods=['GET', 'POST'])
 def home():
-    result = None
+    prediction = None
+    user_text = None
+    
     if request.method == 'POST':
-        report_text = request.form['report']
-        score, category, level = analyze_risk(report_text)
+        # 1. Get text from the HTML form
+        user_text = request.form['report_text']
         
-        # Sentiment Analysis (Bonus: Detect if worker is angry/scared)
-        blob = TextBlob(report_text)
-        sentiment = "Neutral"
-        if blob.sentiment.polarity < -0.1: sentiment = "Negative/Concerned"
+        # 2. Feed it to the AI Brain
+        prediction = predict_risk(user_text)
         
-        result = {
-            "text": report_text,
-            "score": score,
-            "category": category,
-            "level": level,
-            "sentiment": sentiment
-        }
-        
-    return render_template('dashboard.html', result=result)
+    return render_template('dashboard.html', prediction=prediction, user_input=user_text)
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5001) # Running on port 5001 to avoid conflict
+    app.run(debug=True, port=5001)
