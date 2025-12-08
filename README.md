@@ -89,6 +89,17 @@ python app.py
 
 ---
 
+## 🔧 Troubleshooting (Windows Users)
+
+If you see a **"running scripts is disabled"** error when trying to activate the environment, run this command in PowerShell to allow script execution:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+```
+*Then try running `.\venv\Scripts\activate` again.*
+
+---
+
 ## 🔬 Research Context
 
 This tool was developed to address the **"Data Silo"** problem in industrial safety. While large construction firms collect thousands of Near-Miss reports, they are often stored as text logs that are difficult to analyze at scale.
