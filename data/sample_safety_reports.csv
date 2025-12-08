@@ -1,0 +1,6 @@
+report_id,date,location,description,risk_level
+101,2024-01-10,Zone A,Worker slipped on oil spill near generator,High
+102,2024-01-12,Zone B,Cable insulation found stripped on main power line,Critical
+103,2024-01-15,Zone C,Helmet not worn by contract staff during lifting,Medium
+104,2024-01-18,Zone A,Scaffolding shook due to high wind,High
+105,2024-01-20,Zone D,Fire extinguisher pressure gauge low,Low
