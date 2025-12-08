@@ -53,3 +53,53 @@ AI_Hazard_Risk_Analyzer/
 │   └── templates/         # UI Dashboard (HTML/Jinja2)
 ├── requirements.txt       # Research dependencies
 └── README.md              # Project documentation
+```
+
+---
+
+## ⚡ How to Run
+
+### 1. Setup Environment
+```bash
+# Create Virtual Environment (Sandbox)
+python -m venv venv
+
+# Activate (Windows)
+.\venv\Scripts\activate
+
+# Install Dependencies
+pip install -r requirements.txt
+```
+
+### 2. Initialize NLP Resources
+```bash
+# Download required NLTK data (run once)
+python -m textblob.download_corpora
+```
+
+### 3. Launch Application
+```bash
+# Navigate to the Source Folder
+cd src
+
+# Start the Analysis Engine
+python app.py
+```
+*Access the dashboard at:* `http://127.0.0.1:5001`
+
+---
+
+## 🔬 Research Context
+
+This tool was developed to address the **"Data Silo"** problem in industrial safety. While large construction firms collect thousands of Near-Miss reports, they are often stored as text logs that are difficult to analyze at scale.
+
+**Future Scope:**
+1.  Integration with **Formal Verification** methods to model safety state transitions.
+2.  Expansion of the dataset to include multi-lingual support (Hindi/Japanese).
+
+---
+
+## 👤 Author
+
+**Gaurav Dev**
+* *Research Interests:* Industrial Safety Systems, Formal Methods, NLP.
