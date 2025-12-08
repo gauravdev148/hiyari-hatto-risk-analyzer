@@ -1,37 +1,24 @@
 from flask import Flask, render_template, request
-from textblob import TextBlob
-import pandas as pd
 
-# Initialize Flask App
 app = Flask(__name__)
 
-# --- THE AI BRAIN (Simple Logic for Demo) ---
 def predict_risk(text):
-    """
-    Analyzes text and returns a Risk Level.
-    In a real app, this would load your sklearn model.
-    """
     text = text.lower()
-    
-    # Keyword-based Logic (Rule-based AI)
-    if any(word in text for word in ['fire', 'explosion', 'gas', 'leak', 'fall', 'collapse']):
-        return "HIGH RISK 🔴"
-    elif any(word in text for word in ['helmet', 'gloves', 'glasses', 'warning', 'trip']):
-        return "MEDIUM RISK 🟡"
+    # Simple Rule-Based Logic
+    if any(word in text for word in ['fire', 'spark', 'explosion', 'gas', 'leak', 'fall', 'collapse', 'wire']):
+        return "CRITICAL (Stop Work)"
+    elif any(word in text for word in ['helmet', 'gloves', 'glasses', 'warning', 'trip', 'slip']):
+        return "MEDIUM (Caution)"
     else:
-        return "LOW RISK 🟢"
+        return "LOW (Monitor)"
 
-# --- ROUTE ---
 @app.route('/', methods=['GET', 'POST'])
 def home():
     prediction = None
-    user_text = None
+    user_text = ""
     
     if request.method == 'POST':
-        # 1. Get text from the HTML form
         user_text = request.form['report_text']
-        
-        # 2. Feed it to the AI Brain
         prediction = predict_risk(user_text)
         
     return render_template('dashboard.html', prediction=prediction, user_input=user_text)
